@@ -9,12 +9,11 @@ use App\Models\Empresa;
 use App\Models\GuiaRemision\Detalle;
 use App\Models\GuiaRemision\GuiaRemision;
 use Illuminate\Http\Request;
+use App\Services\Sunat\Xml\DespatchAdviceXml;
 
 class GuiaRemisionController extends Controller
 {
-    public function __construct() {
-        
-    }
+    public function __construct() {}
 
     public function sendGuiaRemision(Request $request)
     {
@@ -33,8 +32,12 @@ class GuiaRemisionController extends Controller
             $detalle = new Detalle($detalleData);
             $detalles[] = $detalle;
         }
-        
-        $xml = XmlGenerator::createDespatchAdviceXml($guiaRemision, $detalles, $empresa);
+
+        $xml = DespatchAdviceXml::create(
+            $guiaRemision,
+            $detalles,
+            $empresa
+        );
 
         return SunatHelper::sendDespatchAdvice($fileName, $xml, $guiaRemision, $empresa, $certificado);
     }

@@ -11,6 +11,9 @@ use App\Models\Sucursal;
 use App\Models\Venta;
 use DateTime;
 use Illuminate\Http\Request;
+use App\Services\Sunat\Xml\InvoiceXml;
+use App\Services\Sunat\Xml\SummaryDocumentsXml;
+use App\Services\Sunat\Xml\VoidedDocumentsXml;
 
 class VentaController extends Controller
 {
@@ -29,7 +32,7 @@ class VentaController extends Controller
             $detalles[] = $detalle;
         }
 
-        $xml = XmlGenerator::createInvoiceXml($venta, $detalles, $empresa, $sucursal);
+        $xml = InvoiceXml::create($venta, $detalles, $empresa, $sucursal);
 
         $fileName = $empresa->documento . '-' . $venta->codigoVenta . '-' . $venta->serie . '-' . $venta->numeracion;
 
@@ -59,7 +62,7 @@ class VentaController extends Controller
 
         $correlativo = ($correlativoActual === 0) ? (intval($correlativoActual) + 1) : ($correlativoActual + 1);
 
-        $xml = XmlGenerator::createSummaryDocumentsXml($venta, $detalles, $empresa, $correlativo, $currentDate);
+        $xml = SummaryDocumentsXml::create($venta, $detalles, $empresa, $correlativo, $currentDate);
 
         $fileName = $empresa->documento . '-RC-' . $currentDate->format('Ymd') . '-' . $correlativo;
 
@@ -83,7 +86,7 @@ class VentaController extends Controller
 
         $correlativo = ($correlativoActual === 0) ? (intval($correlativoActual) + 1) : ($correlativoActual + 1);
 
-        $xml = XmlGenerator::generateVoidedDocumentsXml($venta, $empresa, $correlativo, $currentDate);
+        $xml = VoidedDocumentsXml::create($venta, $empresa, $correlativo, $currentDate);
 
         $fileName = $empresa->documento . '-RA-' . $currentDate->format('Ymd') . '-' . $correlativo;
 
